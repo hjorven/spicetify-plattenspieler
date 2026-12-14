@@ -148,7 +148,7 @@ Spicetify loads `style.css` from the app folder automatically; `build.mjs` copie
   after real early-80s hi-fi gear – brushed-aluminum faceplates with engraved lowercase labels, black smoked display
   windows with glowing cyan VFD digits (tiles, track text, progress), red indicator tags and key LEDs, an amber speed badge,
   rectangular bevelled keys, a segmented peak power meter with scale, and chrome feet under the deck.
-- VU bars are revealed with `clip-path` (not `scaleX`) so segmented bars keep their segment width.
+- Peak meter bars are revealed with `clip-path` (not `scaleX`) so segmented bars keep their segment width.
 - No CSS animation on the vinyl; no `will-change` (avoids GPU crashes with faulty drivers on Flatpak/Wayland).
 - Z-order inside the turntable: tonearm 10, pivot 11. Header 20 (sticky), settings overlay 1000.
 

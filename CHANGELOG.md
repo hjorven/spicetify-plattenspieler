@@ -103,7 +103,7 @@ First commits on GitHub.
 - "No track playing" shown during playback (`data.item` vs `data.track` fallback)
 - GPU crash risk (`will-change: transform` removed)
 
-## [0.1.0] – Initial functional version (before the first commit)
+## [0.1.0] – Initial functional version (described in the first commit, no own commit)
 
 ### Added
 - `RecordPlayer` component with spinning vinyl, SVG tonearm, progress bar

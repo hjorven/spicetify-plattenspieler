@@ -19,8 +19,8 @@ A turntable look for Spotify: the current song's album art spins as a vinyl reco
   at 33⅓. The speed can also be fixed in the header.
 - Like a real platter, the record takes 0.9 s to spin up and 1.6 s to slow down. This inertia can be turned off.
 - The tonearm moves from the outer to the inner groove over the length of the song and lifts slightly while paused.
-- A two-channel peak meter follows the loudness of the song, rebuilt from Spotify's audio analysis and mapped from
-  -40 dB to 0 dB. A small label shows where the signal comes from: `track` (audio analysis), `live` (Spotify's
+- A peak meter with two bars (L/R) follows the loudness of the song, rebuilt from Spotify's audio analysis and mapped
+  from -40 dB to 0 dB. The analysis is mono, so in `track` mode both bars show the same value. A small label shows where the signal comes from: `track` (audio analysis), `live` (Spotify's
   real-time analyser, when a client exposes one) or `simulated` (podcasts, local files, or while the analysis loads).
 - Three finishes. *Modern* is a dark deck with green LEDs. *Silver* restyles the whole page as early-80s hi-fi gear
   with brushed aluminium and VFD displays. *Spotify* takes its colours from your Spicetify theme.
@@ -80,7 +80,7 @@ The installer finds your Spicetify `CustomApps` folder, downloads `index.js`, `s
 If `spicetify apply` reports an outdated backup, which is common after a Spotify update, the installer runs
 `spicetify backup apply` and, if that fails too, `spicetify restore backup apply`.
 
-It installs the newest tagged release, or `master` when the repository has no release. Options are set as
+It installs the newest GitHub release, or `master` when there is none. Options are set as
 environment variables:
 
 | Variable | Effect |
@@ -102,6 +102,8 @@ To uninstall on Windows:
 ```powershell
 $env:PLATTENSPIELER_UNINSTALL = "1"; iwr -useb https://raw.githubusercontent.com/hjorven/spicetify-plattenspieler/master/install.ps1 | iex
 ```
+
+Open a new PowerShell window before you install again.
 
 <details>
 <summary>Manual installation</summary>

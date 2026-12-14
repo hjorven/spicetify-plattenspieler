@@ -159,7 +159,7 @@ Real hardware is the best reference. Link the photos you used in the pull reques
 
 ## Improving the documentation
 
-Docs are Markdown files in the repository root, plus the banner in `docs/`. Fixes for typos, unclear steps or outdated screenshots are very
+Docs are Markdown files in the repository root, plus the banner and screenshots in `docs/`. Fixes for typos, unclear steps or outdated screenshots are very
 welcome and can be sent as a pull request without an issue.
 
 ## Legal

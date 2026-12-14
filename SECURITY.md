@@ -28,9 +28,9 @@ the changelog unless you prefer not to be.
 
 ## Data and privacy
 
-- The app only talks to Spotify. It sends the current track's URI to Spotify to get the audio analysis. Album art is loaded from Spotify's image CDN (`i.scdn.co`) through the URLs Spotify
-  already provides, and the peak meter asks Spotify for the current song's audio analysis through
-  `Spicetify.getAudioData`, using your existing Spotify session.
+- The app only talks to Spotify. Album art is loaded from Spotify's image CDN (`i.scdn.co`) through the URLs Spotify
+  already provides, and the peak meter sends the current track's URI to `Spicetify.getAudioData` to get the song's
+  audio analysis, using your existing Spotify session.
 - The installers download only from this GitHub repository (`raw.githubusercontent.com`, `api.github.com`).
 - Settings are stored in `localStorage` under `plattenspieler:settings` in your Spotify client and never leave your
   computer.
