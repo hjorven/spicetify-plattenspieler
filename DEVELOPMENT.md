@@ -48,7 +48,7 @@ npm run check
 | `npm run typecheck` | TypeScript check without output |
 | `npm test` | Unit tests with vitest |
 | `npm run check` | Typecheck + tests + build, the same as CI |
-| `npm run preview` | Build, then open `dev/preview.html` in a browser |
+| `npm run preview` | Build, then print a reminder to open `dev/preview.html` in a browser |
 | `./update.sh` | `npm run check`, back up the installed app, copy `dist/` into Spicetify, `spicetify apply` |
 | `./update.sh --no-apply` | Same, without `spicetify apply` |
 | `./update.sh --restart` | Same, then restart Spotify (Flatpak) |
@@ -95,7 +95,7 @@ dev/preview.html            browser preview with a fake Spotify
 dist/                       build output that Spicetify loads (committed)
 build.mjs                   esbuild configuration
 update.sh                   local install script (from your checkout)
-install.sh, install.ps1     one-line installers for users (download a release)
+install.sh, install.ps1     one-line installers for users (download dist/ from GitHub)
 ```
 
 ## How Spicetify loads the app
@@ -115,7 +115,8 @@ npm run watch          # terminal 1: rebuild on save
 ./update.sh --no-apply # terminal 2: copy dist/ into Spicetify after a change
 ```
 
-After the first full `./update.sh`, a copy plus a page reload is usually enough: open DevTools in Spotify and press
+`update.sh` runs `npm run check` first, which replaces the watch build with a minified one until you save the next
+change. After the first full `./update.sh`, a copy plus a page reload is usually enough: open DevTools in Spotify and press
 `Ctrl+R` (or `Cmd+R`). Run `spicetify apply` again only when `manifest.json` changed.
 
 Before you commit:
@@ -135,7 +136,7 @@ and simulate "no track".
 npm run preview
 ```
 
-Then open `dev/preview.html` in Chrome, Chromium or Firefox. It is great for layout, CSS and animation work. Things
+Then open `dev/preview.html` in Chrome, Chromium or Firefox. Use it for layout, CSS and animation work. Things
 that depend on the real client (the audio analyser, Spotify's own components, the actual Spicetify theme colors)
 still need a test in Spotify.
 
@@ -220,7 +221,10 @@ it in `RecordPlayer.tsx`. Check both the wide layout and the single-column layou
 
 5. The release workflow (`.github/workflows/release.yml`) builds, checks that the tag matches `package.json`, and
    publishes a GitHub release with the changelog section, `plattenspieler.zip` and the three files. From then on
-   `install.sh` and `install.ps1` install this release by default.
+   `install.sh` and `install.ps1` install this tag by default. They still download the files from `dist/` at that
+   tag, not the release assets.
+
+No release has been published yet, so the installers currently use `master`.
 
 Test the installers before a release with a branch or tag:
 
@@ -234,7 +238,6 @@ Any editor with TypeScript support works. In VS Code these help:
 
 - the built-in TypeScript support (uses the workspace `tsconfig.json`)
 - *Vitest* extension to run single tests
-- *EditorConfig* if you use other editors in parallel
 
 Recommended workspace settings (`.vscode/settings.json`, not committed):
 

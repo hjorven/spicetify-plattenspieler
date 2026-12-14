@@ -25,7 +25,7 @@ exposes the global `render()` that Spicetify calls.
 | `settings.ts` | `Settings` type, options, defaults, `sanitizeSettings`, `loadSettings`/`saveSettings` incl. migration of `plattenspieler-theme` |
 | `geometry.ts` | `computeGeometry()` (tonearm pivot and angle range), `tonearmAngle()`, `armLength()`, `resolveRpm()`, `SECONDS_PER_REVOLUTION` |
 | `player.ts` | `readPlayer()` → `TrackState`, `normalizeImageUrl()` (`spotify:image:<id>` → `https://i.scdn.co/image/<id>`) |
-| `vu.ts` | VU math: `levelsFromSpectrum`, `simulatedLevels`, `stepPlaying`, `stepPaused`, `findAnalyser` |
+| `vu.ts` | Peak meter math: `levelsFromSpectrum`, `simulatedLevels`, `stepPlaying`, `stepPaused`, `findAnalyser` |
 | `loudness.ts` | Song loudness from the audio analysis: `parseSegments`, `findSegment`, `loudnessAt` (dB curve), `dbToLevel`, `levelAt` |
 | `motion.ts` | Animation math, frame-rate independent: `stepSpinSpeed` (spin-up/down), `advanceAngle`, `estimateProgress` (extrapolation between Spotify updates), `stepSpring` (critically damped spring) |
 
@@ -33,7 +33,7 @@ exposes the global `render()` that Spicetify calls.
 
 | Hook | Purpose |
 |------|---------|
-| `usePlayer()` | Subscribes to `songchange`, `onplaypause`, `onprogress`; returns `[track, { togglePlay, seek }]` |
+| `usePlayer()` | Subscribes to `songchange`, `onplaypause`, `onprogress`; returns `[track, { togglePlay, next, back, seek }]` |
 | `useSettings()` | Settings state, persisted on every change |
 | `useTurntableGeometry(ref)` | `ResizeObserver` + window resize, throttled via `requestAnimationFrame` |
 | `useFrameLoop(cb, active, deps)` | Shared `requestAnimationFrame` loop; the callback gets `dt` and returns `false` to stop once settled |
@@ -56,7 +56,7 @@ Layout follows listening-stats: sticky header, then a two-column grid of cards (
 | `Record` / `IdleRecord` | Vinyl with cover (fallback label when missing or broken); play/pause button |
 | `Tonearm` | SVG tonearm, gradient ids prefixed with `plattenspieler-` |
 | `NowPlaying` | Cover, title, artist, album, progress bar (`role=slider`), previous / play-pause / next |
-| `Levels` | Horizontal stereo VU bars with peak markers and a live/track/simulated pill |
+| `Levels` | Two horizontal level bars (L/R) with peak markers and a live/track/simulated pill. In `track` mode both bars show the same mono loudness. The `0.1 … 100` scale under the Silver bars is decoration and not tied to the dB mapping. |
 | `settings/SettingsModal` | Settings window via `createPortal`; tabs Display / Turntable / About; Esc, X, backdrop click; focus trap and restore |
 | `settings/controls` | `SettingRow`, `OptionGroup` (pills or tabs), `Toggle` (native or checkbox) |
 
@@ -70,7 +70,7 @@ elements through refs, so React only re-renders on track or settings changes, ne
 | Platter | Integrates its own angle: `angle += 360 / secondsPerRevolution × speed × dt`. `speed` eases from 0 to 1 in 0.9 s (spin-up) and back in 1.6 s (spin-down) with constant acceleration. Pausing, resuming and RPM changes therefore never make the record jump (the old CSS animation restarted or jumped when its duration changed). Inertia can be turned off in the settings. |
 | Progress | Spotify reports the position only every few hundred ms. The last report is stored as an anchor `{progress, at}` and extrapolated with `performance.now()` while playing. |
 | Tonearm | Target angle = `tonearmAngle(geom, hasTrack, progress)`. A critically damped spring (stiffness 45) glides the arm there without overshoot – continuous while playing, a smooth swing on seek or song change, back to rest without a track. |
-| Cue lift | While paused, a second spring lifts the arm: slight `translateY`/`scale` and a larger drop shadow (CSS variable `--plattenspieler-lift`). |
+| Cue lift | While paused, a second spring (stiffness 120) lifts the arm: slight `translateY`/`scale` and a larger drop shadow (CSS variable `--plattenspieler-lift`). |
 | Progress bar / times | `scaleX(progress)` on the fill; time labels are rewritten only when the second changes. |
 | Stop condition | The loop ends when the record stands still and both springs have settled, and restarts on the next relevant change. |
 | Reduced motion | No rotation, arm and lift jump to their targets. |
@@ -103,6 +103,7 @@ Stored as JSON in `localStorage` under `plattenspieler:settings`. Unknown or inv
 | `showVu` | boolean | `true` |
 | `showInfo` | boolean | `true` |
 | `clickToToggle` | boolean | `true` |
+| `inertia` | boolean (spin-up and spin-down of the platter) | `true` |
 
 ## Geometry
 
@@ -119,7 +120,7 @@ Recomputed on mount and on every resize of the turntable element.
 With `rpm: auto`: below 2 min → 78 RPM (0.769 s/rev), below 4 min → 45 RPM (1.333 s/rev), otherwise 33⅓ RPM
 (1.8 s/rev). The speed can also be fixed via the segment control in the header or in the settings.
 
-## VU meter
+## Peak meter
 
 The levels come from the first source that works:
 
@@ -147,7 +148,7 @@ Spicetify loads `style.css` from the app folder automatically; `build.mjs` copie
   after real early-80s hi-fi gear – brushed-aluminum faceplates with engraved lowercase labels, black smoked display
   windows with glowing cyan VFD digits (tiles, track text, progress), red indicator tags and key LEDs, an amber speed badge,
   rectangular bevelled keys, a segmented peak power meter with scale, and chrome feet under the deck.
-- VU bars are revealed with `clip-path` (not `scaleX`) so segmented bars keep their segment width.
+- Peak meter bars are revealed with `clip-path` (not `scaleX`) so segmented bars keep their segment width.
 - No CSS animation on the vinyl; no `will-change` (avoids GPU crashes with faulty drivers on Flatpak/Wayland).
 - Z-order inside the turntable: tonearm 10, pivot 11. Header 20 (sticky), settings overlay 1000.
 
@@ -158,14 +159,15 @@ Spicetify loads `style.css` from the app folder automatically; `build.mjs` copie
 to `dist/`. `__VERSION__` is replaced with the version from `package.json`.
 
 CI (`.github/workflows/ci.yml`) runs typecheck, unit tests, build, checks that the committed `dist/` matches the
-build, and runs `shellcheck` on `update.sh` and `install.sh`. `release.yml` publishes a GitHub release for every `v*` tag.
+build, and runs `shellcheck` on `update.sh` and `install.sh`. `release.yml` runs on every `v*` tag. It publishes a GitHub release only if the tag matches the version in
+`package.json` and the committed `dist/` matches a fresh build.
 
-## Known Issues & Limitations
+## Known issues and limitations
 
 1. **Spotify Flatpak GPU crash** (`GPU process isn't usable`) – environment issue, not app-related. Workaround: `--disable-gpu`.
 2. **Peak meter** uses the song's audio analysis, which is mono and has no frequency bands; a real-time analyser is not exposed by most Spotify versions.
-3. **Tonearm geometry** may need offset adjustment for extreme viewport sizes.
-4. **DevTools** are available at `http://127.0.0.1:8088` after `spicetify enable-devtools`.
+3. **Tonearm geometry** is computed from the record position in `style.css` (`computeGeometry` in `src/lib/geometry.ts`). If the CSS of the platter changes, the numbers there must change too.
+4. **No tested version matrix.** There is no list of tested Spotify and Spicetify versions. Every Spicetify call is guarded, but a Spotify update can still remove an API the app uses.
 
 ## Development
 

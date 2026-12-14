@@ -21,7 +21,7 @@ A clear description of the problem.
 If it is visual, please add one. Mention which finish (Modern, Silver, Spotify) you use.
 
 **Error message**
-From the "Plattenspieler crashed" page or the DevTools console (`spicetify enable-devtools`, then `Ctrl+Shift+I`).
+From the "Plattenspieler crashed" page or the DevTools console (`spicetify enable-devtools`, then `Ctrl+Shift+I`, or `Cmd+Option+I` on macOS).
 
 ```text
 paste here
