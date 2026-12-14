@@ -2,29 +2,31 @@
 
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+No version has been tagged yet. The dates are the dates of the commits on `master`.
 
 ## [Unreleased]
 
 ### Added
-- One-line installers like listening-stats: `install.sh` (Linux/macOS) and `install.ps1` (Windows) download the latest release, find the Spicetify `CustomApps` folder, register the app and run `spicetify apply` with automatic `backup apply` recovery; both can uninstall
-- Release workflow: pushing a `v*` tag builds the app and publishes a GitHub release with `plattenspieler.zip` and the three files
-- Peak meter shows the real loudness of the playing song from Spotify's audio analysis (`Spicetify.getAudioData`), synced to the extrapolated position; pill shows `live`, `track` or `simulated`
-- `dev/preview.html` fakes `getAudioData` so the meter can be checked in the browser
-
-### Documentation
-- New README with screenshots, install/update/uninstall for Linux, macOS and Windows, troubleshooting
-- New CONTRIBUTING.md (workflow, code style, adding a finish), DEVELOPMENT.md (setup, commands, debugging, releasing), SECURITY.md, CODE_OF_CONDUCT.md
-- Issue templates (bug, idea, question) and a pull request template
-- `dev/preview.html`: browser preview with a fake Spotify player for working without Spotify (`npm run preview`)
-
-### Added
-- Silver finish is back as a full hi-fi skin modeled on real early-80s silver components: brushed aluminum, VFD displays, segmented peak power meter with scale, bevelled keys with indicator LEDs, amber badge, chrome feet
+- Silver finish is back as a full hi-fi skin modeled on real early-80s silver components: brushed aluminum, VFD displays, segmented peak power meter with scale, bevelled keys with indicator LEDs, amber badge, chrome feet (2026-11-06)
+- One-line installers like listening-stats: `install.sh` (Linux/macOS) and `install.ps1` (Windows) download the built files from `dist/` (at the newest release tag, otherwise `master`), find the Spicetify `CustomApps` folder, register the app and run `spicetify apply`, with `backup apply` and `restore backup apply` as fallbacks; both can uninstall (2026-11-06)
+- Release workflow: pushing a `v*` tag builds the app and publishes a GitHub release with `plattenspieler.zip` and the three files, if the tag matches `package.json` (2026-11-06)
+- Peak meter shows the real loudness of the playing song from Spotify's audio analysis (`Spicetify.getAudioData`), synced to the extrapolated position; pill shows `live`, `track` or `simulated` (2026-11-06)
+- `dev/preview.html` fakes `getAudioData` so the meter can be checked in the browser (2026-11-06)
 
 ### Changed
 - Theme `2000s` is renamed to `silver`; saved settings are migrated automatically
-- VU bars use `clip-path` instead of `scaleX`
+- Peak meter bars use `clip-path` instead of `scaleX`
+- `update.sh` and `.gitignore` comments and messages are now in English
 
-## [1.0.0] – Complete rewrite
+### Documentation
+- README rewritten in the jorven.de layout: banner, features with the numbers from the code, the hard part, install, run locally, project structure
+- Fact fixes across ARCHITECTURE.md, DEVELOPMENT.md, CONTRIBUTING.md, TESTING.md and SECURITY.md (keyboard keys, responsive breakpoints, installer behavior, missing `inertia` setting)
+- Security reports go to an email address, because private vulnerability reporting is not enabled on the repository
+- Earlier (2026-11-06): CONTRIBUTING.md, DEVELOPMENT.md, SECURITY.md, CODE_OF_CONDUCT.md, issue templates (bug, idea, question), a pull request template and the browser preview `dev/preview.html` (`npm run preview`)
+
+## [1.0.0] – 2026-11-06 – Complete rewrite
+
+Version number of `package.json`; never tagged.
 
 ### Animation
 - New animation engine: one `requestAnimationFrame` loop writes transforms via refs, no React re-render per frame
@@ -36,7 +38,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### UI
 - New layout in the style of listening-stats: sticky header with status pill, speed segment control and settings button; cards with eyebrow + title; stat tiles (speed, length, revolutions, finish)
 - Now-playing card with cover, album, progress bar and previous / play-pause / next
-- VU meter as a horizontal level card with peak markers and live/simulated indicator
+- VU meter as a horizontal level card with peak markers and live/simulated indicator (`track` was added later)
 - Speed indicator LEDs and status LED on the plinth; page chrome follows the Spicetify color scheme
 
 ### Changed
@@ -48,9 +50,6 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Unit tests (vitest) for formatting, settings migration, geometry/RPM, player reading and VU math
 - Focus trap in the settings window
 - CI: typecheck, tests, build and a check that `dist/` is up to date
-
-
-### Added
 - Settings window (gear icon) with Display / Turntable / About tabs, closable via Esc, X or background click
 - Third theme "Spotify" that follows the active Spicetify color scheme
 - Settings for fixed RPM (33⅓ / 45 / 78 or auto), VU meter on/off, track info on/off, click-to-play on/off
@@ -59,7 +58,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Fallback vinyl label when a track has no (loadable) album art
 - Error boundary with retry instead of Spotify's generic error page
 - `prefers-reduced-motion` support and visible keyboard focus
-- CI workflow: syntax check of `index.js` and `shellcheck` for `update.sh`
+- `shellcheck` for `update.sh` in CI
 
 ### Changed
 - Player data is read via `Spicetify.Player.getDuration/getProgress/isPlaying` with fallback to `Player.data`
@@ -76,6 +75,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Global SVG gradient ids could collide with other apps (now prefixed)
 - Module-level `savedProgress` shared state between mounts
 
+## Unversioned – 2026-07-02
+
+First commits on GitHub.
 
 ### Added
 - Stereo VU meter box on right side with peak hold and beat-responsive animation
@@ -101,7 +103,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - "No track playing" shown during playback (`data.item` vs `data.track` fallback)
 - GPU crash risk (`will-change: transform` removed)
 
-## [0.1.0] – Initial functional version
+## [0.1.0] – Initial functional version (before the first commit)
 
 ### Added
 - `RecordPlayer` component with spinning vinyl, SVG tonearm, progress bar

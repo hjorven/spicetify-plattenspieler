@@ -4,5 +4,5 @@ contact_links:
     url: https://spicetify.app/docs/getting-started
     about: Problems with installing or applying Spicetify itself
   - name: Report a security problem
-    url: https://github.com/hjorven/spicetify-plattenspieler/security/advisories/new
-    about: Please report vulnerabilities privately
+    url: https://github.com/hjorven/spicetify-plattenspieler/blob/master/SECURITY.md
+    about: Please report vulnerabilities privately by email, not in a public issue

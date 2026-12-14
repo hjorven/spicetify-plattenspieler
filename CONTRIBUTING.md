@@ -1,7 +1,6 @@
 # Contributing to Plattenspieler
 
-Thanks for wanting to help. Every kind of contribution counts: a clear bug report, an idea, a new turntable finish,
-a fix, a better sentence in the docs.
+Bug reports, ideas, new turntable finishes, fixes and corrections to the docs are all welcome.
 
 ## Contents
 
@@ -31,7 +30,7 @@ Read the [README](README.md) and its troubleshooting table first, then search th
 
 Before you open a bug report:
 
-1. Make sure you use the latest version (run the install command from the [README](README.md#installation) again).
+1. Make sure you use the latest version (run the install command from the [README](README.md#install) again).
 2. Check whether the bug also happens with a different finish and with other custom apps or extensions disabled.
 3. Search the existing [issues](https://github.com/hjorven/spicetify-plattenspieler/issues?q=label%3Abug).
 
@@ -77,6 +76,9 @@ are a good start. Comment on the issue so nobody works on the same thing twice.
    ./update.sh
    ```
 
+   `update.sh` builds a minified copy first. The watcher replaces it with a build that has source maps on your next
+   save.
+
 5. Make your change. Keep it focused on one thing.
 6. Run all checks. This is the same as CI:
 
@@ -115,16 +117,18 @@ The rules that keep the app fast and the code easy to follow:
   (`Spicetify.Player?.next?.()`) and fall back gracefully.
 - **CSS classes start with `plattenspieler-`** so they cannot clash with Spotify or other apps. Colors come from
   CSS variables (`--ps-*` for the page, `--tt-*` for the turntable).
-- **UI text is English.** Docs and code comments are English too.
+- **English everywhere.** UI text, docs, code comments and script output are in English.
 - **Accessibility.** Interactive elements are real buttons or have a role, a label and keyboard handling.
-- Formatting: 2 spaces, double quotes, semicolons, lines up to about 120 characters. Match the surrounding code.
+- Formatting: 2 spaces, double quotes, semicolons, lines up to about 120 characters. No formatter enforces this, so
+  match the surrounding code.
 
 ## Adding a new finish (theme)
 
 A finish changes the look of the turntable, and optionally the whole page (like *Silver*).
 
 1. **Register it** in `src/lib/settings.ts`: add the value to the `Theme` type and to `THEMES`.
-   If it restyles the whole page, return a skin name for it from `skinOf()`.
+   If it restyles the whole page, return a skin name for it from `skinOf()` and add that name to its return type
+   (currently `"silver" | "default"`).
 2. **Style the turntable** in `src/style.css` with a block that sets the `--tt-*` variables:
 
    ```css
@@ -155,7 +159,7 @@ Real hardware is the best reference. Link the photos you used in the pull reques
 
 ## Improving the documentation
 
-Docs are Markdown files in the repository root. Fixes for typos, unclear steps or outdated screenshots are very
+Docs are Markdown files in the repository root, plus the banner in `docs/`. Fixes for typos, unclear steps or outdated screenshots are very
 welcome and can be sent as a pull request without an issue.
 
 ## Legal

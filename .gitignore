@@ -2,18 +2,18 @@
 .DS_Store
 Thumbs.db
 
-# Editoren
+# Editors
 .vscode/
 .idea/
 *.swp
 
-# Node (falls später Tooling dazukommt)
+# Node
 node_modules/
 npm-debug.log*
 
-# Backups des Update-Skripts (falls versehentlich im Repo-Pfad erzeugt)
+# Backups from update.sh (if created inside the repository by mistake)
 .plattenspieler-backups/
 
-# Lokale Konfigurationsdateien / Secrets
+# Local config files and secrets
 *.local
 .env
